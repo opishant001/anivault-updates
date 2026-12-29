@@ -1,0 +1,43 @@
+name: Package Windows build
+# Wraps the prebuilt app.asar (the same compiled web app + Electron shell the APK ships) into
+# an NSIS installer and a portable zip, then attaches both to the release. No source lives here.
+on:
+  push:
+    branches: [main]
+    paths: ['build-win/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Assemble win-unpacked
+        run: |
+          EV=33.4.11
+          curl -sSL -o electron.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"
+          mkdir -p wu && unzip -q electron.zip -d wu
+          mv wu/electron.exe wu/AniVault.exe
+          rm -f wu/resources/default_app.asar
+          cp build-win/app.asar wu/resources/app.asar
+          npx --yes rcedit@4 wu/AniVault.exe --set-icon build-win/icon.ico --set-version-string ProductName AniVault --set-version-string FileDescription AniVault --set-file-version 1.0.0 --set-product-version 1.0.0 || echo "rcedit skipped"
+      - name: Portable zip
+        run: |
+          V=$(node -p "require('./build-win/package.json').version")
+          mkdir -p out && cp -r wu AniVault && 7z a -tzip -mx=9 "out/AniVault-$V-win-x64-portable.zip" AniVault >/dev/null
+      - name: NSIS installer
+        working-directory: build-win
+        run: npx --yes electron-builder@25.1.8 --win nsis --x64 --prepackaged ../wu --publish never
+        continue-on-error: true
+      - name: Attach to release
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          V=$(node -p "require('./build-win/package.json').version")
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "AniVault $V" --notes "AniVault $V"
+          gh release upload "v$V" out/*.zip --clobber
+          for f in build-win/out/*.exe; do [ -f "$f" ] && gh release upload "v$V" "$f" --clobber; done
+          ls -la out build-win/out || true

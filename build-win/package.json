@@ -1,0 +1,16 @@
+{
+  "name": "anivault",
+  "productName": "AniVault",
+  "version": "1.0.0",
+  "description": "AniVault anime tracker",
+  "author": "Ishant Kumar",
+  "main": "main.js",
+  "build": {
+    "appId": "com.ishant.anivault",
+    "productName": "AniVault",
+    "electronVersion": "33.4.11",
+    "directories": { "output": "out" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "icon.ico", "signAndEditExecutable": false },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "artifactName": "AniVault-Setup-${version}.exe", "installerIcon": "icon.ico", "uninstallerIcon": "icon.ico" }
+  }
+}
