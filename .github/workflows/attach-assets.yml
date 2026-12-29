@@ -1,0 +1,23 @@
+name: Attach release assets
+on:
+  push:
+    branches: [main]
+    paths: ['releases/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload files in releases/ to the matching tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for f in releases/*; do
+            v=$(basename "$f" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            [ -n "$v" ] || continue
+            gh release view "v$v" >/dev/null 2>&1 || gh release create "v$v" --title "AniVault $v" --notes "AniVault $v"
+            gh release upload "v$v" "$f" --clobber
+          done
