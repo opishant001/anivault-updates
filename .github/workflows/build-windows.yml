@@ -4,7 +4,7 @@ name: Package Windows build
 on:
   push:
     branches: [main]
-    paths: ['build-win/**']
+    paths: ['build-win/**', '.github/workflows/build-windows.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +20,8 @@ jobs:
         run: |
           EV=33.4.11
           curl -sSL -o electron.zip "https://github.com/electron/electron/releases/download/v$EV/electron-v$EV-win32-x64.zip"
-          mkdir -p wu && unzip -q electron.zip -d wu
+          mkdir -p wu && 7z x -y -owu electron.zip >/dev/null
+          ls wu | head -50
           mv wu/electron.exe wu/AniVault.exe
           rm -f wu/resources/default_app.asar
           cp build-win/app.asar wu/resources/app.asar
@@ -39,5 +40,5 @@ jobs:
           V=$(node -p "require('./build-win/package.json').version")
           gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --title "AniVault $V" --notes "AniVault $V"
           gh release upload "v$V" out/*.zip --clobber
-          for f in build-win/out/*.exe; do [ -f "$f" ] && gh release upload "v$V" "$f" --clobber; done
+          for f in build-win/out/*.exe; do if [ -f "$f" ]; then gh release upload "v$V" "$f" --clobber; fi; done
           ls -la out build-win/out || true
