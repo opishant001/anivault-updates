@@ -6,6 +6,15 @@
     "size": 8556055,
     "notes": "First release"
   },
+  "windows": {
+    "versionCode": 1,
+    "versionName": "1.0.0",
+    "installer": "https://github.com/opishant001/anivault-updates/releases/download/v1.0.0/AniVault-Setup-1.0.0.exe",
+    "installerSize": 87070143,
+    "portable": "https://github.com/opishant001/anivault-updates/releases/download/v1.0.0/AniVault-1.0.0-win-x64-portable.zip",
+    "portableSize": 116224600,
+    "notes": "First Windows release"
+  },
   "bundle": {
     "version": 2,
     "minAndroid": 1,
